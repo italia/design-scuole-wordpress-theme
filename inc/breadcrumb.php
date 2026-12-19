@@ -377,7 +377,9 @@ class Breadcrumb_Trail {
 						) );						
 						foreach ( $terms as $term ) {
 							if($term->slug == get_query_var("percorsi-di-studio")) {
-								$this->items[] = __($term->name, "design_scuole_italia");
+								$label = __($term->name, "design_scuole_italia");
+								// On paged archives this isn't the last item, so it has to be linked.
+								$this->items[] = is_paged() ? sprintf( '<a href="%s">%s</a>', esc_url( add_query_arg( 'percorsi-di-studio', $term->slug, get_post_type_archive_link( get_query_var( 'post_type' ) ) ) ), $label ) : $label;
 							}
 						}
 						
@@ -387,11 +389,15 @@ class Breadcrumb_Trail {
 
 				} else if(is_post_type_archive(array("servizio"))){
                     $this->items[] =  "<a href='".home_url("servizi")."'>".__("Servizi", "design_scuole_italia")."</a>";
-                    $this->items[] =  __("Tutti i Servizi", "design_scuole_italia");
+                    $label = __("Tutti i Servizi", "design_scuole_italia");
+                    // On paged archives this isn't the last item, so it has to be linked.
+                    $this->items[] = is_paged() ? sprintf( '<a href="%s">%s</a>', esc_url( get_post_type_archive_link( "servizio" ) ), $label ) : $label;
 					
 				} else if(is_post_type_archive(array("circolare"))){
                     $this->items[] =  "<a href='".home_url("novita")."'>".__("Novità", "design_scuole_italia")."</a>";
-                    $this->items[] =  __("Le circolari", "design_scuole_italia");
+                    $label = __("Le circolari", "design_scuole_italia");
+                    // On paged archives this isn't the last item, so it has to be linked.
+                    $this->items[] = is_paged() ? sprintf( '<a href="%s">%s</a>', esc_url( get_post_type_archive_link( "circolare" ) ), $label ) : $label;
                 } else if ( is_post_type_archive() ){
                     $this->add_post_type_archive_items();
                 } else if ( is_category() || is_tag() || is_tax() ) {
