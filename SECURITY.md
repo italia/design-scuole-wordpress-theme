@@ -57,3 +57,8 @@ GitHub may assign a CVE identifier.
 When the fix is ready, maintainers publish a release and then publish the advisory.
 The published advisory names the affected versions and the patched version.
 Sites that use this theme should upgrade to that patched release.
+
+## Coordinated disclosure
+
+Please wait for the published advisory before sharing details of the vulnerability.
+If a vulnerability is being exploited, maintainers cooperate with the competent CSIRT under coordinated disclosure.
