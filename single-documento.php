@@ -296,12 +296,12 @@ $user_can_view_post = dsi_members_can_user_view_post(get_current_user_id(), $pos
                                                     $readableDate = $item['data_timeline'];
                                                     setlocale(LC_TIME, 'it_IT.UTF-8', 'it_IT', 'italian');
                                                     $date = DateTime::createFromFormat('d-m-Y', $readableDate);
-                                                    $day = $date->format('j'); 
-                                                    $month = ucfirst(strftime('%B', $date->getTimestamp()));
+                                                    $day = $date ? $date->format('j') : '';
+                                                    $month = $date ? ucfirst(strftime('%B', $date->getTimestamp())) : '';
                                                     $current_date = $item["data_timeline"]; 
                                                     ?>
-                                                    <div class="calendar-date <?php echo ($current_date === $old_date) ? 'same-date' : ''; ?>">
-            <?php if ($current_date !== $old_date): ?>
+                                                    <div class="calendar-date <?php echo (!$date || $current_date === $old_date) ? 'same-date' : ''; ?>">
+            <?php if ($date && $current_date !== $old_date): ?>
                 <!-- Normal date heading -->
                 <h3 class="calendar-date-day order-1" aria-label="<?php echo esc_attr("$day $month"); ?>">
                     <p><?php echo date_i18n( "d", strtotime( $item["data_timeline"] ) ); ?></p>

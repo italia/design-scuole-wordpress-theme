@@ -50,7 +50,7 @@ class CMB2_Utils {
 			'post_type'   => 'attachment',
 			'post_status' => 'inherit',
 			'fields'      => 'ids',
-			'meta_query'  => array(
+			'meta_query'  => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Required to resolve an attachment ID from its file URL; no non-meta alternative.
 				array(
 					'value'   => $file,
 					'compare' => 'LIKE',
@@ -89,6 +89,7 @@ class CMB2_Utils {
 		global $_wp_additional_image_sizes;
 
 		$default_image_sizes = array( 'thumbnail', 'medium', 'large' );
+		$image_sizes         = array();
 		foreach ( $default_image_sizes as $size ) {
 			$image_sizes[ $size ] = array(
 				'height' => intval( get_option( "{$size}_size_h" ) ),
@@ -247,7 +248,7 @@ class CMB2_Utils {
 	}
 
 	/**
-	 * Returns a timestamp, first checking if value already is a timestamp.
+	 * Returns a unix timestamp, first checking if value already is a timestamp.
 	 *
 	 * @since  2.0.0
 	 * @param  string|int $string Possible timestamp string.
@@ -258,9 +259,37 @@ class CMB2_Utils {
 			return 0;
 		}
 
-		return self::is_valid_time_stamp( $string )
-			? (int) $string :
-			strtotime( (string) $string );
+		$valid = self::is_valid_time_stamp( $string );
+		if ( $valid ) {
+			$timestamp  = (int) $string;
+			$length     = strlen( (string) $timestamp );
+			$unixlength = strlen( (string) time() );
+			$diff       = $length - $unixlength;
+
+			// If value is larger than a unix timestamp, we need to round to the
+			// nearest unix timestamp (in seconds).
+			if ( $diff > 0 ) {
+				$divider   = (int) '1' . str_repeat( '0', $diff );
+				$timestamp = round( $timestamp / $divider );
+			}
+		} else {
+			$timestamp = @strtotime( (string) $string ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Intentionally suppress notices on arbitrary input; false return is the error check.
+		}
+
+		return $timestamp;
+	}
+
+	/**
+	 * Determine if a value is a valid date.
+	 *
+	 * @since  2.9.1
+	 * @param  mixed $date Value to check.
+	 * @return boolean     Whether value is a valid date
+	 */
+	public static function is_valid_date( $date ) {
+		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Intentionally suppress notices on arbitrary input; the boolean result is the validity check.
+		return ( is_string( $date ) && @strtotime( $date ) )
+			|| self::is_valid_time_stamp( $date );
 	}
 
 	/**
@@ -512,6 +541,70 @@ class CMB2_Utils {
 	}
 
 	/**
+	 * Get a DateTime object from a value.
+	 *
+	 * @since 2.11.0
+	 *
+	 * @param string $value The value to convert to a DateTime object.
+	 *
+	 * @return DateTime|null
+	 */
+	public static function get_datetime_from_value( $value ) {
+		return is_serialized( $value )
+			// Ok, we need to unserialize the value
+			// -- allows back-compat for older field values with serialized DateTime objects.
+			? self::unserialize_datetime( $value )
+			// Handle new json formatted values.
+			: self::json_to_datetime( $value );
+	}
+
+	/**
+	 * Unserialize a datetime value string.
+	 *
+	 * This is a back-compat method for older field values with serialized DateTime objects.
+	 *
+	 * @since 2.11.0
+	 *
+	 * @param string $date_value The serialized datetime value.
+	 *
+	 * @return DateTime|null
+	 */
+	public static function unserialize_datetime( $date_value ) {
+		$datetime = @unserialize( trim( $date_value ), array( 'allowed_classes' => array( 'DateTime' ) ) );
+
+		return $datetime && $datetime instanceof DateTime ? $datetime : null;
+	}
+
+	/**
+	 * Convert a json datetime value string to a DateTime object.
+	 *
+	 * @since 2.11.0
+	 *
+	 * @param string $json_string The json value string.
+	 *
+	 * @return DateTime|null
+	 */
+	public static function json_to_datetime( $json_string ) {
+		if ( ! is_string( $json_string ) ) {
+			return null;
+		}
+
+		$json = json_decode( $json_string );
+
+		// Check if json decode was successful
+		if ( json_last_error() !== JSON_ERROR_NONE ) {
+			return null;
+		}
+
+		// If so, convert to DateTime object.
+		return self::unserialize_datetime( str_replace(
+			'stdClass',
+			'DateTime',
+			serialize( $json )
+		) );
+	}
+
+	/**
 	 * Helper function for CMB_Utils::php_to_js_dateformat().
 	 *
 	 * @since  2.2.0
@@ -590,6 +683,8 @@ class CMB2_Utils {
 			$excluded = in_array( $attr, (array) $attr_exclude, true );
 			$empty    = false === $val && 'value' !== $attr;
 			if ( ! $excluded && ! $empty ) {
+				$val = is_array( $val ) ? implode( ',', $val ) : $val;
+
 				// if data attribute, use single quote wraps, else double.
 				$quotes = self::is_data_attribute( $attr ) ? "'" : '"';
 				$attributes .= sprintf( ' %1$s=%3$s%2$s%3$s', $attr, $val, $quotes );

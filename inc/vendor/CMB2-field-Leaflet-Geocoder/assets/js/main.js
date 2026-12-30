@@ -146,7 +146,14 @@
     var wrap = $(newRow).closest('.cmb-repeatable-group');
 
     wrap.find('.cmb-row.cmb-repeatable-grouping').each(function (i) {
-      $(this).closest('.cmb2-leaflet__container').attr('id', 'cmb2-leaflet-map_' + i);
+      var container = $(this).find('.cmb2-leaflet__container');
+
+      // Il gruppo non contiene una mappa: un errore qui bloccherebbe gli altri gestori di cmb2_add_row (es. wysiwyg)
+      if (!container.length) {
+        return;
+      }
+
+      container.attr('id', 'cmb2-leaflet-map_' + i);
       initMap($(this), i);
     });
   });

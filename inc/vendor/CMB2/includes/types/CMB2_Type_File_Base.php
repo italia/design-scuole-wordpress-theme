@@ -22,7 +22,18 @@ class CMB2_Type_File_Base extends CMB2_Type_Text {
 	public function is_valid_img_ext( $file, $blah = false ) {
 		$file_ext = CMB2_Utils::get_file_ext( $file );
 
-		$valid_types = array( 'jpg', 'jpeg', 'png', 'gif', 'ico', 'icon' );
+		$valid_types = array( 'jpg', 'jpeg', 'jpe', 'png', 'gif', 'ico', 'icon' );
+
+		$allowed = get_allowed_mime_types();
+		if ( ! empty( $allowed ) ) {
+			foreach ( (array) $allowed as $type => $mime ) {
+				if ( 0 === strpos( $mime, 'image/' ) ) {
+					$types = explode( '|', $type );
+					$valid_types = array_merge( $valid_types, $types );
+				}
+			}
+			$valid_types = array_unique( $valid_types );
+		}
 
 		/**
 		 * Which image types are considered valid image file extensions.
@@ -74,6 +85,8 @@ class CMB2_Type_File_Base extends CMB2_Type_Text {
 	 * @return string       File wrap output
 	 */
 	public function file_status_output( $args ) {
+		$real_url = isset( $args['real_url'] ) ? $args['real_url'] : $args['value'];
+
 		return sprintf( '<%1$s class="file-status cmb2-media-item"><span>%2$s <strong>%3$s</strong>&nbsp<span style="color: red">%9$s</span></span>&nbsp;&nbsp; (<a href="%4$s" target="_blank" rel="external">%5$s</a> / <a href="#" class="cmb2-remove-file-button"%6$s>%7$s</a>)%8$s</%1$s>',
 			$args['tag'],
 			esc_html( $this->_text( 'file_text', esc_html__( 'File:', 'cmb2' ) ) ),
@@ -83,7 +96,7 @@ class CMB2_Type_File_Base extends CMB2_Type_Text {
 			isset( $args['cached_id'] ) ? ' rel="' . esc_attr( $args['cached_id'] ) . '"' : '',
 			esc_html( $this->_text( 'remove_text', esc_html__( 'Remove', 'cmb2' ) ) ),
 			isset( $args['id_input'] ) ? $args['id_input'] : '',
-			esc_url( $args['value'] ) != $args['value'] ? "(⚠️ Il file caricato contiene caratteri non ammessi, rimuovere il file e caricarlo con un altro nome)" : ""
+			esc_url( $real_url ) != $real_url ? "(⚠️ Il file caricato contiene caratteri non ammessi, rimuovere il file e caricarlo con un altro nome)" : ""
 		);
 	}
 
@@ -139,7 +152,7 @@ class CMB2_Type_File_Base extends CMB2_Type_Text {
 	 *      'name'   => (string) e.g. 'thumbnail'
 	 *    )
 	 */
-	static function get_image_size_data( $img_size = '', $fallback = 'thumbnail' ) {
+	public static function get_image_size_data( $img_size = '', $fallback = 'thumbnail' ) {
 		$data = array();
 
 		if ( is_array( $img_size ) ) {

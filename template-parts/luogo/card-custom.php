@@ -21,7 +21,7 @@ if (dsi_get_meta("circoscrizione_luogo_custom") != "")
 	<div class="card-body p-0">
 		<div class="row variable-gutters">
 			<div class="col-lg-12">
-			<?php if ($posizione_gps["lat"]) { ?>
+			<?php if (!empty($posizione_gps["lat"]) && !empty($posizione_gps["lng"])) { ?>
 				<div class="map-wrapper map-min-height">
 					<div class="map" id="map_<?php echo $c; ?>"></div>
 				</div>
@@ -30,7 +30,7 @@ if (dsi_get_meta("circoscrizione_luogo_custom") != "")
 		</div><!-- /row -->
 	</div><!-- /card-body -->
 </div><!-- /card card-bg rounded -->
-<?php if ($posizione_gps["lat"]) { ?>
+<?php if (!empty($posizione_gps["lat"]) && !empty($posizione_gps["lng"])) { ?>
 <script>
 	window.addEventListener('load', function() {
 		var mymap = L.map('map_<?php echo $c; ?>', {

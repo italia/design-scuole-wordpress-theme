@@ -60,15 +60,18 @@ if (isset($struttura->ID)) {
 	<div class="card-body p-0">
 		<div class="row variable-gutters">
 			<div class="col-lg-12">
+				<?php if (!empty($posizione_gps["lat"]) && !empty($posizione_gps["lng"])) { ?>
 				<div class="map-wrapper map-min-height">
 					<div class="map" id="map_<?php echo $c; ?>"></div>
 				</div>
+				<?php } ?>
 			</div><!-- /col-lg-12 -->
 		</div><!-- /row -->
 	</div><!-- /card-body -->
 </div><!-- /card card-bg rounded -->
 
 
+<?php if (!empty($posizione_gps["lat"]) && !empty($posizione_gps["lng"])) { ?>
 <script>
 	window.addEventListener('load', function() {
 		var mymap = L.map('map_<?php echo $c; ?>', {
@@ -84,3 +87,4 @@ if (isset($struttura->ID)) {
 		}).addTo(mymap);
 	});
 </script>
+<?php } ?>

@@ -692,18 +692,19 @@ function yourprefix_register_theme_options_metabox() {
 
 		'option_key'      => 'yourprefix_theme_options', // The option key and admin menu page slug.
 		'icon_url'        => 'dashicons-palmtree', // Menu icon. Only applicable if 'parent_slug' is left empty.
-		// 'menu_title'      => esc_html__( 'Options', 'cmb2' ), // Falls back to 'title' (above).
-		// 'parent_slug'     => 'themes.php', // Make options page a submenu item of the themes menu.
-		// 'capability'      => 'manage_options', // Cap required to view options-page.
-		// 'position'        => 1, // Menu position. Only applicable if 'parent_slug' is left empty.
-		// 'admin_menu_hook' => 'network_admin_menu', // 'network_admin_menu' to add network-level options page.
-		// 'display_cb'      => false, // Override the options-page form output (CMB2_Hookup::options_page_output()).
-		// 'save_button'     => esc_html__( 'Save Theme Options', 'cmb2' ), // The text for the options-page save button. Defaults to 'Save'.
+		// 'menu_title'              => esc_html__( 'Options', 'cmb2' ), // Falls back to 'title' (above).
+		// 'parent_slug'             => 'themes.php', // Make options page a submenu item of the themes menu.
+		// 'capability'              => 'manage_options', // Cap required to view options-page.
+		// 'position'                => 1, // Menu position. Only applicable if 'parent_slug' is left empty.
+		// 'admin_menu_hook'         => 'network_admin_menu', // 'network_admin_menu' to add network-level options page.
+		// 'priority'                => 10, // Define the page-registration admin menu hook priority.
+		// 'display_cb'              => false, // Override the options-page form output (CMB2_Hookup::options_page_output()).
+		// 'save_button'             => esc_html__( 'Save Theme Options', 'cmb2' ), // The text for the options-page save button. Defaults to 'Save'.
 		// 'disable_settings_errors' => true, // On settings pages (not options-general.php sub-pages), allows disabling.
-		// 'message_cb'      => 'yourprefix_options_page_message_callback',
-		// 'tab_group'       => '', // Tab-group identifier, enables options page tab navigation.
-		// 'tab_title'       => null, // Falls back to 'title' (above).
-		// 'autoload'        => false, // Defaults to true, the options-page option will be autloaded.
+		// 'message_cb'              => 'yourprefix_options_page_message_callback',
+		// 'tab_group'               => '', // Tab-group identifier, enables options page tab navigation.
+		// 'tab_title'               => null, // Falls back to 'title' (above).
+		// 'autoload'                => false, // Defaults to true, the options-page option will be autloaded.
 	) );
 
 	/**
@@ -784,6 +785,10 @@ function yourprefix_register_rest_api_box() {
 		'title'         => esc_html__( 'REST Test Box', 'cmb2' ),
 		'object_types'  => array( 'page' ), // Post type
 		'show_in_rest' => WP_REST_Server::ALLMETHODS, // WP_REST_Server::READABLE|WP_REST_Server::EDITABLE, // Determines which HTTP methods the box is visible in.
+		// Declares who may read this box via the REST API. `false` (no one), `true` (everyone),
+		// 'box-capability' (holders of this box's 'capability'), or any capability string.
+		// See: https://cmb2.io/docs/REST-API-Read-Permissions
+		// 'rest_read_capability' => 'edit_posts',
 		// Optional callback to limit box visibility.
 		// See: https://github.com/CMB2/CMB2/wiki/REST-API#permissions
 		// 'get_box_permissions_check_cb' => 'yourprefix_limit_rest_view_to_logged_in_users',
@@ -802,5 +807,6 @@ function yourprefix_register_rest_api_box() {
 		'id'         => 'yourprefix_rest_editable_text',
 		'type'       => 'text',
 		'show_in_rest' => WP_REST_Server::EDITABLE,// WP_REST_Server::ALLMETHODS|WP_REST_Server::READABLE, // Determines which HTTP methods the field is visible in. Will override the cmb2_box 'show_in_rest' param.
+		// 'rest_read_capability' => true, // Same values as the cmb2_box param, and overrides it for reads of this field.
 	) );
 }
