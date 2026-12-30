@@ -414,7 +414,12 @@ class CMB2_Sanitize {
 	 * @return string       Sanitized data
 	 */
 	public function textarea() {
-		return is_array( $this->value ) ? array_map( 'wp_kses_post', $this->value ) : wp_kses_post( $this->value );
+		// Values come slashed from $_POST, but wp_kses_post() expects unslashed data: since WordPress 7.2
+		// it treats the escaped quotes as part of the attribute values. Slashes are restored afterwards
+		// because the metadata API and CMB2_Option::set() strip them when storing.
+		$value = wp_unslash( $this->value );
+
+		return wp_slash( is_array( $value ) ? array_map( 'wp_kses_post', $value ) : wp_kses_post( $value ) );
 	}
 
 	/**
