@@ -35,6 +35,16 @@ $j(function() {
         });
     });
 
+    // CMB2 2.13: spostando una riga di un gruppo i radio delle due righe hanno per un attimo lo stesso name
+    // e il browser ne deseleziona uno. Si salva la scelta prima dello spostamento e la si ripristina dopo.
+    let checkedRadios = $j();
+    form.on('cmb2_shift_rows_start', function(e, btn, from, to) {
+        checkedRadios = from.add(to).find('input[type="radio"]:checked');
+    });
+    form.on('cmb2_shift_rows_complete', function() {
+        checkedRadios.prop('checked', true);
+    });
+
     form.submit(function() {
         $j( "body" ).append('<div id="spinner-overlayer"></div>');
     });

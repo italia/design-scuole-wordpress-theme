@@ -24,7 +24,7 @@ if ($post->post_parent == 0) {
     $posizione_gps = dsi_get_meta("posizione_gps", "_dsi_luogo_", $post->post_parent);
 }
 
-if ($image_url)
+if ($image_url || empty($posizione_gps["lat"]) || empty($posizione_gps["lng"]))
     $posizione_gps = false;
 ?>
 <a class="presentation-card-link" href="<?php the_permalink(); ?>">

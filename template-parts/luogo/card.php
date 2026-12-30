@@ -25,7 +25,7 @@ if ($luogo->post_parent == 0) {
 	$parent = get_post($luogo->post_parent);
 	$card_title = $parent->post_title;
 	if (!$indirizzo)  $indirizzo = dsi_get_meta("indirizzo", "_dsi_luogo_", $luogo->post_parent);
-	if (!$posizione_gps["lat"] || !$posizione_gps["lng"]) $posizione_gps = dsi_get_meta("posizione_gps", "_dsi_luogo_", $luogo->post_parent);
+	if (empty($posizione_gps["lat"]) || empty($posizione_gps["lng"])) $posizione_gps = dsi_get_meta("posizione_gps", "_dsi_luogo_", $luogo->post_parent);
 	if (!$cap) $cap = dsi_get_meta("cap", "_dsi_luogo_", $luogo->post_parent);
 	if (!$mail) $mail = dsi_get_meta("mail", "_dsi_luogo_", $luogo->post_parent);
 	if (!$pec) $pec = dsi_get_meta("pec", "_dsi_luogo_", $luogo->post_parent);
@@ -154,6 +154,7 @@ if (isset($struttura->ID)) {
 											</div>
 										</li>
 									<?php } ?>
+									<?php if (!empty($posizione_gps["lat"]) && !empty($posizione_gps["lng"])) { ?>
 									<li>
 										<div class="location-title">
 											<svg class="icon svg-marker-simple" style="width: 14px; height: 14px;">
@@ -166,6 +167,7 @@ if (isset($struttura->ID)) {
 											</p>
 										</div>
 									</li>
+									<?php } ?>
 								</ul><!-- /location-list -->
 							</div>
 						</div><!-- /col-lg-8 -->
@@ -175,7 +177,7 @@ if (isset($struttura->ID)) {
 		</div><!-- /col-lg-9 -->
 	</div><!-- /row -->
 <?php } ?>
-<?php if (!empty($posizione_gps["lat"])) : ?>
+<?php if (!empty($posizione_gps["lat"]) && !empty($posizione_gps["lng"])) : ?>
 	<script>
 		window.addEventListener('load', function() {
 			var mymap = L.map('map_<?php echo $c; ?>', {

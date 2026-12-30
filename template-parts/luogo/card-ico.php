@@ -24,8 +24,8 @@ if($luogo->post_parent == 0){
 
 $locations[$id][] = [
     'title' => $card_title,
-    'lat' => $posizione_gps['lat'],
-    'lng' => $posizione_gps['lng'],
+    'lat' => $posizione_gps['lat'] ?? '',
+    'lng' => $posizione_gps['lng'] ?? '',
     'indirizzo' => $indirizzo,
     'permalink' => get_permalink($luogo)
 ];

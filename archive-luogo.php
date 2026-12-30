@@ -68,16 +68,22 @@ $mappa_primo_piano = dsi_get_option("posizione_mappa", "luoghi") === 'true' ? tr
                 }
             }
 
+            // i luoghi senza coordinate restano nell'elenco ma non sulla mappa
+            $locations = array_filter($locations, function ($places) {
+                foreach ($places as $place) {
+                    if ($place['lat'] && $place['lng']) return true;
+                }
+                return false;
+            });
             $locations = array_reverse($locations);
-            $first = $locations[0];
         }
-        ?>
+        if ($locations) { ?>
         <script>
             window.addEventListener('load', function() {
                 var mymap = L.map('map', {
                     zoomControl: true,
                     scrollWheelZoom: false
-                }).setView([<?php echo $first[0]['lat'] ?>, <?php echo $first[0]['lng'] ?>], 13);
+                });
 
                 let marker;
                 <?php
@@ -115,6 +121,7 @@ $mappa_primo_piano = dsi_get_option("posizione_mappa", "luoghi") === 'true' ? tr
                 mymap.fitBounds(bounds);
             });
         </script><?php
+        }
                 } else {
                     // recupero la lista delle tipologie
                     $i = 0;

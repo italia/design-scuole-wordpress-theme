@@ -16,7 +16,7 @@ class CMB2_Field_Leaflet {
     /**
      * @var string Version
      */
-    const VERSION = '0.1.3';
+    const VERSION = '0.1.4';
 
     /**
      * @var string tilelayer

@@ -142,6 +142,7 @@ if (isset($struttura->ID)) {
 		</div><!-- /card card-bg rounded -->
 	</div><!-- /col-lg-9 -->
 </div><!-- /row -->
+<?php if (!empty($posizione_gps["lat"]) && !empty($posizione_gps["lng"])) { ?>
 <script>
 	window.addEventListener('load', function() {
 		var mymap = L.map('map_<?php echo $c; ?>', {
@@ -157,3 +158,4 @@ if (isset($struttura->ID)) {
 		}).addTo(mymap);
 	});
 </script>
+<?php } ?>
