@@ -24,7 +24,7 @@ if($foto_url)
 $image_url = dsi_get_user_avatar($current_user);
 ?>
 
-    <a class="toggle-user-menu-mobile toggle-menu menu-right push-body d-xl-none" href="#">
+    <a class="toggle-user-menu-mobile toggle-menu menu-right push-body d-xl-none" href="#" aria-label="apri menu utente">
         <div class="avatar-wrapper">
             <?php dsi_get_img_from_id_url( $image_id, $image_url ); ?>
         </div><!-- /avatar-wrapper -->
