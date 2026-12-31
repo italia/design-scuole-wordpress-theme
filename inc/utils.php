@@ -754,10 +754,12 @@ function dsi_user_can_sign_circolare($user, $post){
 
 
 /**
- * Controllo se l'utente ha già firmato la circolare
+ * Controllo se l'utente ha già firmato la circolare.
+ * Una firma senza risposta registrata non conta: le versioni dalla 2.18.0 alla 2.18.2
+ * segnavano l'utente come firmatario anche quando la risposta veniva rifiutata.
  * @param $user
  * @param $post
- * @return bool
+ * @return string|false la risposta registrata, false se non ha firmato
  */
 function dsi_user_has_signed_circolare($user, $post){
     $signed = get_post_meta($post->ID, "_dsi_has_signed", true);
@@ -767,8 +769,6 @@ function dsi_user_has_signed_circolare($user, $post){
         $sign = get_user_meta($user->ID, "_dsi_signed_".$post->ID, true);
         if($sign)
             return $sign;
-
-        return true;
     }
     return false;
 }
